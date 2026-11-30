@@ -42,7 +42,7 @@ st.title("💎 Diamond Price Prediction")
 
 @st.cache_data
 def load_data():
-    data = pd.read_csv(r"D:\tops\python env\ML\data\diamonds.csv")
+    data = pd.read_csv("diamonds.csv")
     data = data.drop(columns=["Unnamed: 0"], errors="ignore")
     return data
 
