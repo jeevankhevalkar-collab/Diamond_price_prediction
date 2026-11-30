@@ -80,8 +80,8 @@ pipeline = Pipeline([
 print("\nGridSearchCV Started...")
 
 param_grid = {
-    "model__n_estimators": [100, 200],
-    "model__max_depth": [None, 10, 20],
+    "model__n_estimators": [30, 50],
+    "model__max_depth": [10, 15],
     "model__min_samples_split": [2, 5]
 }
 
@@ -115,9 +115,9 @@ print("R2 Score:", grid_r2)
 print("\nRandomizedSearchCV Started...")
 
 param_dist = {
-    "model__n_estimators": randint(50, 300),
-    "model__max_depth": [None, 10, 20, 30],
-    "model__min_samples_split": randint(2, 10),
+    "model__n_estimators": randint(20, 60),
+    "model__max_depth": [8, 10, 12, 15],
+    "model__min_samples_split": randint(2, 8),
     "model__min_samples_leaf": randint(1, 5)
 }
 
