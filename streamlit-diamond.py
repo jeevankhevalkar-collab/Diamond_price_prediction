@@ -177,3 +177,11 @@ with st.expander("View Best Model Details"):
     st.write("Best Parameters:", model_data["Best_Parameters"])
     st.write("Features:", model_data["Features"])
     st.write("Target:", model_data["Target"])
+
+import joblib
+
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
+
+model_data = load_model()
