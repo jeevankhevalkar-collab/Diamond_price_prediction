@@ -188,9 +188,7 @@ model_data = {
 
 import joblib
 
-model_path = os.path.join(BASE_DIR, "best_diamond_model.pkl")
-
-joblib.dump(model_data, model_path, compress=3)
+joblib.dump(best_model, "best_diamond_model.pkl", compress=3)
 
 with open(model_path, "wb") as file:
     pickle.dump(model_data, file)
