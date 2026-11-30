@@ -186,7 +186,11 @@ model_data = {
     "R2_Score": grid_r2 if best_name == "GridSearchCV" else random_r2
 }
 
+import joblib
+
 model_path = os.path.join(BASE_DIR, "best_diamond_model.pkl")
+
+joblib.dump(model_data, model_path, compress=3)
 
 with open(model_path, "wb") as file:
     pickle.dump(model_data, file)
