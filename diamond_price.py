@@ -1,6 +1,6 @@
 
 import os
-import pickle
+import joblib
 import numpy as np
 import pandas as pd
 
@@ -26,6 +26,7 @@ from sklearn.metrics import (
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 data_path = os.path.join(BASE_DIR, "diamonds.csv")
+model_path = os.path.join(BASE_DIR, "best_diamond_model.pkl")
 
 df = pd.read_csv(data_path)
 
@@ -33,7 +34,6 @@ if "Unnamed: 0" in df.columns:
     df.drop("Unnamed: 0", axis=1, inplace=True)
 
 print("Dataset Loaded Successfully")
-print(df.head())
 
 # 2. FEATURES AND TARGET
 
@@ -46,36 +46,30 @@ y = df["price"]
 # 3. TRAIN TEST SPLIT
 
 X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.2,
-    random_state=42
+    X, y, test_size=0.2, random_state=42
 )
 
 # 4. PREPROCESSING
 
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("num", StandardScaler(), num_col),
-        (
-            "cat",
-            OrdinalEncoder(
-                handle_unknown="use_encoded_value",
-                unknown_value=-1
-            ),
-            cat_col
-        )
-    ]
-)
+preprocessor = ColumnTransformer([
+    ("num", StandardScaler(), num_col),
+    ("cat", OrdinalEncoder(
+        handle_unknown="use_encoded_value",
+        unknown_value=-1
+    ), cat_col)
+])
 
 # 5. PIPELINE
 
 pipeline = Pipeline([
     ("preprocessor", preprocessor),
-    ("model", RandomForestRegressor(random_state=42, n_jobs=1))
+    ("model", RandomForestRegressor(
+        random_state=42,
+        n_jobs=1
+    ))
 ])
 
-# 6. GRID SEARCH CV
+# 6. GRID SEARCH
 
 print("\nGridSearchCV Started...")
 
@@ -97,20 +91,17 @@ grid = GridSearchCV(
 grid.fit(X_train, y_train)
 
 grid_model = grid.best_estimator_
-
 grid_pred = grid_model.predict(X_test)
 
 grid_rmse = np.sqrt(mean_squared_error(y_test, grid_pred))
 grid_mae = mean_absolute_error(y_test, grid_pred)
 grid_r2 = r2_score(y_test, grid_pred)
 
-print("\nGridSearchCV Results")
-print("Best Parameters:", grid.best_params_)
-print("RMSE:", grid_rmse)
-print("MAE:", grid_mae)
-print("R2 Score:", grid_r2)
+print("Grid RMSE:", grid_rmse)
+print("Grid MAE:", grid_mae)
+print("Grid R2:", grid_r2)
 
-# 7. RANDOMIZED SEARCH CV
+# 7. RANDOMIZED SEARCH
 
 print("\nRandomizedSearchCV Started...")
 
@@ -135,18 +126,15 @@ random_search = RandomizedSearchCV(
 random_search.fit(X_train, y_train)
 
 random_model = random_search.best_estimator_
-
 random_pred = random_model.predict(X_test)
 
 random_rmse = np.sqrt(mean_squared_error(y_test, random_pred))
 random_mae = mean_absolute_error(y_test, random_pred)
 random_r2 = r2_score(y_test, random_pred)
 
-print("\nRandomizedSearchCV Results")
-print("Best Parameters:", random_search.best_params_)
-print("RMSE:", random_rmse)
-print("MAE:", random_mae)
-print("R2 Score:", random_r2)
+print("Random RMSE:", random_rmse)
+print("Random MAE:", random_mae)
+print("Random R2:", random_r2)
 
 # 8. MODEL COMPARISON
 
@@ -165,33 +153,40 @@ print(comparison)
 if grid_rmse <= random_rmse:
     best_model = grid_model
     best_name = "GridSearchCV"
+    best_rmse = grid_rmse
+    best_mae = grid_mae
+    best_r2 = grid_r2
     best_params = grid.best_params_
 else:
     best_model = random_model
     best_name = "RandomizedSearchCV"
+    best_rmse = random_rmse
+    best_mae = random_mae
+    best_r2 = random_r2
     best_params = random_search.best_params_
 
 print("\nBest Model:", best_name)
 
-# 10. SAVE BEST MODEL
+# 10. SAVE COMPRESSED MODEL
 
-model_data = {
-    "Model": best_model,
-    "Model_Name": best_name,
-    "Features": num_col + cat_col,
-    "Target": "price",
-    "Best_Parameters": best_params,
-    "RMSE": grid_rmse if best_name == "GridSearchCV" else random_rmse,
-    "MAE": grid_mae if best_name == "GridSearchCV" else random_mae,
-    "R2_Score": grid_r2 if best_name == "GridSearchCV" else random_r2
-}
+joblib.dump(
+    best_model,
+    model_path,
+    compress=9
+)
 
-import joblib
+# 11. FILE SIZE
 
-joblib.dump(best_model, "best_diamond_model.pkl", compress=3)
-
-with open(model_path, "wb") as file:
-    pickle.dump(model_data, file)
+size_mb = os.path.getsize(model_path) / (1024 * 1024)
 
 print("\nBest Model Saved Successfully!")
-print("File:", model_path)
+print("Model:", model_path)
+print("File Size:", round(size_mb, 2), "MB")
+print("RMSE:", best_rmse)
+print("MAE:", best_mae)
+print("R2 Score:", best_r2)
+
+if size_mb > 25:
+    print("WARNING: Model is still larger than 25 MB.")
+else:
+    print("Model is below 25 MB.")
