@@ -65,49 +65,6 @@ The Streamlit application provides:
 - Diamond Price Prediction
 - Bulk Prediction (if implemented)
 
-## 📁 Project Structure
-
-```text
-Diamond_Price_Prediction/
-│
-├── diamonds.csv
-├── train_model.py
-├── app.py
-├── best_model.pkl
-├── model_info.json
-├── model_comparison.csv
-├── requirements.txt
-└── README.md
-```
-
-## ⚙️ Installation
-
-Clone the repository:
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Install dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-## ▶️ Run the Project
-
-Train the model:
-
-```bash
-python train_model.py
-```
-
-Run Streamlit:
-
-```bash
-streamlit run app.py
-```
-
 ## 🎯 Output
 The application predicts the estimated diamond price based on the features entered by the user.
 
